@@ -1,4 +1,4 @@
-# checkin-har-builder · 签到 HAR 生成器
+# stone-qiandao · 签到 HAR 生成器
 
 > 给个链接，换你一个不用再每天手动点的签到。
 
@@ -37,7 +37,7 @@
 ## 目录结构
 
 ```
-checkin-har-builder/
+stone-qiandao/
 ├── SKILL.md                     # 主流程规范与硬规矩（Agent 执行依据）
 ├── README.md
 ├── references/
