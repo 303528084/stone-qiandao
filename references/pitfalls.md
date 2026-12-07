@@ -304,7 +304,7 @@ window.location.href ="/plugin.php?id=dc_signin";
 
 Cloudflare 的「Just a moment」在 QD 里算不出来，常规解法是本地跑一个 Byparr（FlareSolverr 的现代替代品），让它用真浏览器把挑战过掉，再把 `cf_clearance` 拿走复用。
 
-**部署（实测在飞牛 NAS `192.168.1.10`，SSH 端口 23，Docker 28.5.2）**
+**部署（实测在飞牛 NAS `<NAS_IP>`，SSH 端口 23，Docker 28.5.2）**
 
 ```bash
 # 1) ghcr.io 在国内拉不动（实测 15 分钟 0B），换南大镜像源
@@ -322,7 +322,7 @@ docker run -d --name byparr -p 8191:8191 --restart unless-stopped --shm-size=1g 
 **三条硬限制（这次全踩到了）**
 
 1. **出口 IP 必须和 QD 完全一致**。`cf_clearance` 绑 IP。
-2. **代理必须是粘性会话**。实测 `192.168.1.20:7893` 这个出口每次连接都换 IP（连查 6 次：`104.28.162.x / 104.28.157.x / 104.28.167.x / 104.28.152.x…`，全是 Cloudflare WARP 段 104.28.x）。Byparr 会直接报错并 500：
+2. **代理必须是粘性会话**。实测 `<代理地址:端口>` 这个出口每次连接都换 IP（连查 6 次：`104.28.162.x / 104.28.157.x / 104.28.167.x / 104.28.152.x…`，全是 Cloudflare WARP 段 104.28.x）。Byparr 会直接报错并 500：
 
    ```
    ProxyEgressDrifted: the proxy's egress IP changed during the session:
@@ -468,7 +468,7 @@ GET  /api/user/status     → {"code":0,"data":{"email":...,"leftDays":2,...}}
 
 ### 案例 B：墙内站必须走代理（sex8.cc）
 
-- 直连 `Connection timed out after 30000 ms`，走轮换代理 `http://user:pass@192.168.1.20:7893` 秒回 200 / 42KB。
+- 直连 `Connection timed out after 30000 ms`，走轮换代理 `http://user:pass@<代理地址:端口>` 秒回 200 / 42KB。
 - 签到接口极简：`POST /plugin.php?id=signin%3Asignin_reg`，body 只有 `ac=regsign`（**不需要 formhash**），返回 `{"status":1,"msg":"签到成功",...}`；**已签到时返回空串 `''`（200、长度 0）**，所以断言只能认 `"is_login":1`，不能认返回文案。
 - 积分页 `GET /home.php?mod=spacecp&ac=credit` 的数值写法是 `<li><em> 银币: </em>413 枚</li>`，正则必须写 `银币:\s*</em>\s*(\d+)`（`银币:\s*(\d+)` 匹配不到，中间隔着 `</em>`）。
 - 今日奖励明细在表格首行：`<td>银币 <span class="xi1">+3</span></td><td>每日签到奖励</td><td>2026-11-20 11:36</td>`，用 `每日签到奖励</td>\s*<td>([0-9\-: ]{16})` 取时间。

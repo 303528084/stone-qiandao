@@ -4,6 +4,37 @@
 
 一套把「网站每天手动签到」转成「QD 定时任务自动签到模板」的工作流技能：打开真浏览器陪你登录一次，抓包、认出登录与签到接口、逆向成规格、生成 HAR 模板、导入 QD 试跑，最后留下一套每天自动执行的任务。
 
+## 远程安装 / 同步（给其他 Agent）
+
+仓库公开可读，任何 agent 都能直接 clone，不需要凭据。技能根目录就是仓库根目录，**目录名保持 `stone-qiandao`**，`SKILL.md` 才能被技能加载器识别。
+
+一条命令装到通用技能目录（`~/.agents/skills/`）：
+
+```bash
+git clone --depth 1 https://github.com/303528084/stone-qiandao.git ~/.agents/skills/stone-qiandao
+```
+
+Windows PowerShell：
+
+```powershell
+git clone --depth 1 https://github.com/303528084/stone-qiandao.git "$HOME\.agents\skills\stone-qiandao"
+```
+
+之后要更新，进目录 `git pull --ff-only` 即可；也可以直接用仓库里的同步脚本，它负责「首次 clone、以后 pull、已有非 git 目录就不动」：
+
+```bash
+bash sync.sh                    # 默认装到 ~/.agents/skills/stone-qiandao
+bash sync.sh --check            # 只比对本地与远端，不改动
+```
+
+```powershell
+pwsh -File sync.ps1
+pwsh -File sync.ps1 -Target "C:\Users\me\.doubao\user_skills\stone-qiandao"
+pwsh -File sync.ps1 -Check
+```
+
+装到某平台的私有技能目录（如豆包的 `...\.doubao\agent_mode\workspace\.user_skills\`）时，用 `-Target` / 第一个参数指定即可。想确认版本，看仓库根的 `VERSION` 或 `git log -1 --oneline`。
+
 ## 它能做什么
 
 - 论坛（Discuz 等）、API 面板（New API 类）、AI 额度站、资源镜像站的每日签到 / 领积分 / 领额度
@@ -40,6 +71,8 @@
 stone-qiandao/
 ├── SKILL.md                     # 主流程规范与硬规矩（Agent 执行依据）
 ├── README.md
+├── VERSION                      # 技能版本号，便于判断是否需要更新
+├── sync.ps1 / sync.sh           # 一键安装与同步（clone / pull --ff-only）
 ├── references/
 │   ├── template-schema.md       # entry 字段、har2tpl 映射、变量扫描、api:// 接口
 │   ├── reversing.md             # 从抓包推接口的检查清单与常见认证形态
